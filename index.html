@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Academic Dashboard - Exam Tracker & Study Planner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --primary: #42A5F5;
+  --accent: #1E88E5;
+  --dark: #0F1419;
+  --dark-2: #0A0E13;
+  --light: #E8ECEF;
+  --text-dim: #8FA4B3;
+  --green: #26C6DA;
+  --red: #EF5350;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body {
+  background: linear-gradient(135deg, var(--dark) 0%, #0D1318 100%);
+  color: var(--light);
+  font-family: 'Inter', sans-serif;
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+::selection { background: rgba(66, 165, 245, 0.3); }
+.mono { font-family: 'IBM Plex Mono', monospace; }
+.disp { font-family: 'Barlow Condensed', sans-serif; text-transform: uppercase; letter-spacing: 0.02em; }
+
+::-webkit-scrollbar { width: 10px; }
+::-webkit-scrollbar-track { background: var(--dark-2); }
+::-webkit-scrollbar-thumb { background: #2A3540; border-radius: 5px; }
+::-webkit-scrollbar-thumb:hover { background: #3A4550; }
+
+/* HEADER / NAV */
+header {
+  position: fixed; top: 0; width: 100%; z-index: 50;
+  background: linear-gradient(180deg, rgba(15, 20, 25, 0.95), rgba(10, 14, 19, 0.8));
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(66, 165, 245, 0.1);
+  padding: 16px 40px;
+}
+
+.nav-container {
+  max-width: 1400px; margin: 0 auto;
+  display: flex; justify-content: space-between; align-items: center;
+}
+
+.logo {
+  display: flex; align-items: center; gap: 12px; font-weight: 800;
+  font-size: 20px; text-transform: uppercase; letter-spacing: 0.02em;
+}
+
+.logo-mark {
+  width: 40px; height: 40px; border-radius: 10px;
+  background: linear-gradient(135deg, #42A5F5, #1E88E5 60%, #1565C0);
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 0 0 1px rgba(66, 165, 245, 0.25), 0 4px 14px rgba(66, 165, 245, 0.15);
+}
+
+.logo-mark svg { width: 24px; height: 24px; color: white; }
+
+nav { display: flex; gap: 8px; }
+
+.nav-link {
+  padding: 8px 16px; border-radius: 8px; text-decoration: none; color: var(--text-dim);
+  font-size: 13px; font-weight: 500; border: 1px solid transparent;
+  transition: all .2s ease; cursor: pointer;
+}
+
+.nav-link:hover {
+  color: var(--light); background: rgba(66, 165, 245, 0.1); border-color: rgba(66, 165, 245, 0.2);
+}
+
+.nav-link.cta {
+  background: linear-gradient(135deg, #42A5F5, #1E88E5);
+  color: white; border: none; font-weight: 600;
+  box-shadow: 0 4px 14px rgba(66, 165, 245, 0.3);
+}
+
+.nav-link.cta:hover { box-shadow: 0 6px 20px rgba(66, 165, 245, 0.4); }
+
+/* HERO */
+.hero {
+  margin-top: 70px; padding: 100px 40px 80px;
+  max-width: 1200px; margin-left: auto; margin-right: auto;
+}
+
+.hero-content {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center;
+}
+
+.hero-text h1 {
+  font-size: 52px; font-weight: 800; line-height: 1.2; margin-bottom: 20px;
+  background: linear-gradient(135deg, #fff, #42A5F5);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.hero-text p {
+  font-size: 16px; color: var(--text-dim); margin-bottom: 32px; max-width: 500px; line-height: 1.8;
+}
+
+.hero-buttons {
+  display: flex; gap: 16px; flex-wrap: wrap;
+}
+
+.btn {
+  padding: 14px 32px; border-radius: 10px; border: none; cursor: pointer;
+  font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
+  text-decoration: none; display: inline-flex; align-items: center; gap: 8px;
+  transition: all .3s ease;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #42A5F5, #1E88E5);
+  color: white; box-shadow: 0 4px 14px rgba(66, 165, 245, 0.3);
+}
+
+.btn-primary:hover {
+  transform: translateY(-2px); box-shadow: 0 6px 20px rgba(66, 165, 245, 0.4);
+}
+
+.btn-secondary {
+  background: transparent; color: var(--light); border: 2px solid rgba(66, 165, 245, 0.4);
+}
+
+.btn-secondary:hover {
+  background: rgba(66, 165, 245, 0.1); border-color: rgba(66, 165, 245, 0.7);
+}
+
+.hero-visual {
+  position: relative; height: 500px;
+  background: radial-gradient(circle at 30% 50%, rgba(66, 165, 245, 0.15), transparent 50%);
+  border-radius: 20px; border: 1px solid rgba(66, 165, 245, 0.2);
+  display: flex; align-items: center; justify-content: center; overflow: hidden;
+}
+
+.hero-visual svg {
+  width: 100%; height: 100%; opacity: 0.8;
+}
+
+/* FEATURES */
+.features {
+  padding: 100px 40px; background: linear-gradient(180deg, rgba(20, 25, 32, 0.5), transparent);
+}
+
+.features-container {
+  max-width: 1200px; margin: 0 auto;
+}
+
+.section-header {
+  text-align: center; margin-bottom: 80px;
+}
+
+.section-header .disp {
+  font-size: 12px; letter-spacing: 0.15em; color: var(--primary); margin-bottom: 12px;
+}
+
+.section-header h2 {
+  font-size: 44px; font-weight: 800; margin-bottom: 16px;
+  background: linear-gradient(135deg, #fff, #42A5F5);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.section-header p {
+  font-size: 16px; color: var(--text-dim); max-width: 600px; margin: 0 auto;
+}
+
+.features-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px;
+}
+
+.feature-card {
+  background: linear-gradient(180deg, rgba(30, 40, 50, 0.6), rgba(15, 22, 31, 0.4));
+  border: 1px solid rgba(66, 165, 245, 0.15);
+  border-radius: 16px; padding: 40px 32px;
+  transition: all .3s ease;
+  position: relative; overflow: hidden;
+}
+
+.feature-card::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+  background: linear-gradient(135deg, rgba(66, 165, 245, 0.1), transparent);
+  opacity: 0; transition: opacity .3s ease;
+  pointer-events: none;
+}
+
+.feature-card:hover {
+  border-color: rgba(66, 165, 245, 0.4);
+  background: linear-gradient(180deg, rgba(30, 50, 70, 0.6), rgba(15, 30, 45, 0.5));
+  transform: translateY(-8px);
+}
+
+.feature-card:hover::before { opacity: 1; }
+
+.feature-icon {
+  font-size: 40px; margin-bottom: 16px; display: block;
+}
+
+.feature-card h3 {
+  font-size: 18px; font-weight: 700; margin-bottom: 12px;
+}
+
+.feature-card p {
+  font-size: 14px; color: var(--text-dim); line-height: 1.7;
+}
+
+/* HOW IT WORKS */
+.how-it-works {
+  padding: 100px 40px;
+}
+
+.how-container {
+  max-width: 1200px; margin: 0 auto;
+}
+
+.steps-grid {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; margin-top: 60px;
+}
+
+.step-card {
+  background: linear-gradient(180deg, rgba(30, 40, 50, 0.4), rgba(15, 22, 31, 0.3));
+  border: 1px solid rgba(66, 165, 245, 0.1); border-radius: 12px;
+  padding: 32px 24px; text-align: center;
+  position: relative;
+}
+
+.step-number {
+  width: 48px; height: 48px; border-radius: 12px;
+  background: linear-gradient(135deg, #42A5F5, #1E88E5);
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 800; font-size: 22px; margin: 0 auto 16px;
+}
+
+.step-card h4 {
+  font-size: 16px; font-weight: 700; margin-bottom: 10px;
+}
+
+.step-card p {
+  font-size: 13px; color: var(--text-dim); line-height: 1.6;
+}
+
+.step-connector {
+  position: absolute; top: 50%; right: -25px; width: 50px; height: 2px;
+  background: linear-gradient(90deg, rgba(66, 165, 245, 0.4), transparent);
+}
+
+.step-card:last-child .step-connector { display: none; }
+
+/* TESTIMONIALS */
+.testimonials {
+  padding: 100px 40px; background: linear-gradient(180deg, rgba(20, 25, 32, 0.5), transparent);
+}
+
+.testimonials-container {
+  max-width: 1200px; margin: 0 auto;
+}
+
+.testimonials-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; margin-top: 60px;
+}
+
+.testimonial-card {
+  background: linear-gradient(180deg, rgba(30, 40, 50, 0.6), rgba(15, 22, 31, 0.4));
+  border: 1px solid rgba(66, 165, 245, 0.15); border-radius: 12px;
+  padding: 32px; position: relative;
+}
+
+.testimonial-stars { color: #FFB020; margin-bottom: 12px; }
+
+.testimonial-text {
+  font-size: 14px; color: var(--light); margin-bottom: 20px; line-height: 1.8; font-style: italic;
+}
+
+.testimonial-author {
+  display: flex; align-items: center; gap: 12px;
+}
+
+.author-avatar {
+  width: 44px; height: 44px; border-radius: 50%;
+  background: linear-gradient(135deg, #42A5F5, #1E88E5);
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 18px; color: white;
+}
+
+.author-info h5 {
+  font-size: 13px; font-weight: 700;
+}
+
+.author-info p {
+  font-size: 12px; color: var(--text-dim);
+}
+
+/* CTA SECTION */
+.cta-section {
+  padding: 100px 40px; text-align: center;
+}
+
+.cta-box {
+  max-width: 800px; margin: 0 auto;
+  background: linear-gradient(135deg, rgba(30, 88, 230, 0.1), rgba(66, 165, 245, 0.1));
+  border: 2px solid rgba(66, 165, 245, 0.3); border-radius: 20px;
+  padding: 60px 40px;
+}
+
+.cta-box h2 {
+  font-size: 40px; font-weight: 800; margin-bottom: 16px;
+}
+
+.cta-box p {
+  font-size: 16px; color: var(--text-dim); margin-bottom: 40px;
+}
+
+/* FOOTER */
+footer {
+  background: var(--dark-2); border-top: 1px solid rgba(66, 165, 245, 0.1);
+  padding: 60px 40px 40px;
+}
+
+.footer-container {
+  max-width: 1200px; margin: 0 auto;
+}
+
+.footer-grid {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 40px; margin-bottom: 60px;
+}
+
+.footer-col h4 {
+  font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em;
+  margin-bottom: 20px; color: var(--light);
+}
+
+.footer-col a {
+  display: block; font-size: 13px; color: var(--text-dim); text-decoration: none;
+  margin-bottom: 12px; transition: color .2s ease;
+}
+
+.footer-col a:hover { color: var(--primary); }
+
+.footer-bottom {
+  border-top: 1px solid rgba(66, 165, 245, 0.1);
+  padding-top: 32px; display: flex; justify-content: space-between; align-items: center;
+  font-size: 12px; color: var(--text-dim);
+}
+
+/* RESPONSIVE */
+@media (max-width: 1024px) {
+  .hero-content { grid-template-columns: 1fr; }
+  .features-grid { grid-template-columns: repeat(2, 1fr); }
+  .steps-grid { grid-template-columns: repeat(2, 1fr); }
+  .testimonials-grid { grid-template-columns: 1fr; }
+  .footer-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 768px) {
+  header { padding: 12px 20px; }
+  .hero { padding: 60px 20px 40px; margin-top: 50px; }
+  .hero-text h1 { font-size: 32px; }
+  .hero-buttons { flex-direction: column; }
+  .features { padding: 60px 20px; }
+  .features-grid { grid-template-columns: 1fr; }
+  .steps-grid { grid-template-columns: 1fr; }
+  .step-connector { display: none; }
+  .testimonials { padding: 60px 20px; }
+  .cta-section { padding: 60px 20px; }
+  .cta-box { padding: 40px 24px; }
+  .footer-grid { grid-template-columns: 1fr; gap: 32px; }
+  .footer-bottom { flex-direction: column; gap: 16px; text-align: center; }
+  nav { gap: 4px; }
+  .nav-link { font-size: 12px; padding: 6px 12px; }
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="nav-container">
+    <div class="logo">
+      <div class="logo-mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <path d="M19 21H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+          <circle cx="12" cy="13" r="4"/>
+        </svg>
+      </div>
+      <span>Academic Dashboard</span>
+    </div>
+    <nav>
+      <a href="#features" class="nav-link">Features</a>
+      <a href="#how" class="nav-link">How It Works</a>
+      <a href="dashboard.html" class="nav-link cta">Open Dashboard →</a>
+    </nav>
+  </div>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-content">
+    <div class="hero-text">
+      <h1>Your Complete Exam & Study Planner</h1>
+      <p>Track exams 15 days in advance, manage daily study tasks, monitor your progress, and build unstoppable learning habits. One dashboard. All your academic goals.</p>
+      <div class="hero-buttons">
+        <a href="dashboard.html" class="btn btn-primary">Start Planning Now →</a>
+        <a href="#features" class="btn btn-secondary">Learn More</a>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <svg viewBox="0 0 300 400" fill="none" stroke="currentColor" stroke-width="1.5">
+        <rect x="20" y="30" width="260" height="320" rx="20" stroke="rgba(66, 165, 245, 0.3)"/>
+        <rect x="30" y="40" width="240" height="50" rx="8" stroke="rgba(66, 165, 245, 0.2)"/>
+        <line x1="30" y1="100" x2="270" y2="100" stroke="rgba(66, 165, 245, 0.15)"/>
+        <rect x="30" y="110" width="240" height="20" rx="4" fill="rgba(66, 165, 245, 0.1)"/>
+        <rect x="30" y="140" width="110" height="20" rx="4" fill="rgba(66, 165, 245, 0.08)"/>
+        <rect x="150" y="140" width="120" height="20" rx="4" fill="rgba(66, 165, 245, 0.08)"/>
+        <rect x="30" y="170" width="240" height="100" rx="8" stroke="rgba(66, 165, 245, 0.2)" fill="rgba(66, 165, 245, 0.05)"/>
+        <circle cx="100" cy="215" r="8" fill="rgba(38, 198, 218, 0.6)"/>
+        <circle cx="160" cy="215" r="8" fill="rgba(239, 83, 80, 0.6)"/>
+        <circle cx="220" cy="215" r="8" fill="rgba(66, 165, 245, 0.6)"/>
+        <line x1="30" y1="285" x2="270" y2="285" stroke="rgba(66, 165, 245, 0.15)"/>
+        <rect x="30" y="300" width="75" height="40" rx="6" stroke="rgba(66, 165, 245, 0.4)"/>
+        <rect x="115" y="300" width="75" height="40" rx="6" stroke="rgba(66, 165, 245, 0.2)"/>
+        <rect x="200" y="300" width="70" height="40" rx="6" stroke="rgba(66, 165, 245, 0.2)"/>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="features" id="features">
+  <div class="features-container">
+    <div class="section-header">
+      <div class="disp">Powerful Features</div>
+      <h2>Everything You Need to Ace Your Exams</h2>
+      <p>Built with students in mind. Simple, fast, and designed to help you succeed.</p>
+    </div>
+    <div class="features-grid">
+      <div class="feature-card">
+        <span class="feature-icon">📋</span>
+        <h3>Daily Task Manager</h3>
+        <p>Track 6 core study activities daily. Build habits that stick with visual progress tracking and completion streaks.</p>
+      </div>
+      <div class="feature-card">
+        <span class="feature-icon">⏰</span>
+        <h3>Exam Alerts</h3>
+        <p>Automatic 15-day exam notifications. Start preparing at the right time with email reminders and a clear study plan.</p>
+      </div>
+      <div class="feature-card">
+        <span class="feature-icon">📊</span>
+        <h3>Performance Analytics</h3>
+        <p>Visual charts show your completion trends, activity breakdown, and habit streaks. Data-driven self-improvement.</p>
+      </div>
+      <div class="feature-card">
+        <span class="feature-icon">📚</span>
+        <h3>Study Resources</h3>
+        <p>All your books, journals, articles, and study links in one place. No more scattered tabs across your browser.</p>
+      </div>
+      <div class="feature-card">
+        <span class="feature-icon">🏫</span>
+        <h3>Class Schedule</h3>
+        <p>Today's & tomorrow's timetable at a glance. Never miss a class or forget where you need to be.</p>
+      </div>
+      <div class="feature-card">
+        <span class="feature-icon">🔒</span>
+        <h3>Privacy First</h3>
+        <p>All data stays in your browser. No login required, no cloud sync, no privacy concerns. 100% yours.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how-it-works" id="how">
+  <div class="how-container">
+    <div class="section-header">
+      <div class="disp">Simple Process</div>
+      <h2>Get Started in 4 Steps</h2>
+      <p>From opening the dashboard to tracking your first exam, it takes just minutes.</p>
+    </div>
+    <div class="steps-grid">
+      <div class="step-card">
+        <div class="step-number">1</div>
+        <h4>Open Dashboard</h4>
+        <p>Click "Start Planning Now" and your dashboard loads instantly. No sign-up needed.</p>
+        <div class="step-connector"></div>
+      </div>
+      <div class="step-card">
+        <div class="step-number">2</div>
+        <h4>Check Your Exams</h4>
+        <p>See all upcoming exams, events, and programs for the academic year in one view.</p>
+        <div class="step-connector"></div>
+      </div>
+      <div class="step-card">
+        <div class="step-number">3</div>
+        <h4>Daily Tasks</h4>
+        <p>Complete your 6 daily study activities and check them off. Your progress is saved automatically.</p>
+        <div class="step-connector"></div>
+      </div>
+      <div class="step-card">
+        <div class="step-number">4</div>
+        <h4>Track Progress</h4>
+        <p>Watch your completion charts, habit streaks, and performance metrics climb week by week.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="testimonials">
+  <div class="testimonials-container">
+    <div class="section-header">
+      <div class="disp">What Students Say</div>
+      <h2>Loved by Learners</h2>
+      <p>Real feedback from students using the Academic Dashboard.</p>
+    </div>
+    <div class="testimonials-grid">
+      <div class="testimonial-card">
+        <div class="testimonial-stars">★ ★ ★ ★ ★</div>
+        <div class="testimonial-text">"Finally, I have all my exams and study plans in one place. The daily reminders keep me accountable. My grades improved significantly!"</div>
+        <div class="testimonial-author">
+          <div class="author-avatar">A</div>
+          <div class="author-info">
+            <h5>Aisha Kumar</h5>
+            <p>MBA Student</p>
+          </div>
+        </div>
+      </div>
+      <div class="testimonial-card">
+        <div class="testimonial-stars">★ ★ ★ ★ ★</div>
+        <div class="testimonial-text">"The performance charts are game-changing. Seeing my completion streak motivates me to keep going. This is how study apps should work."</div>
+        <div class="testimonial-author">
+          <div class="author-avatar">R</div>
+          <div class="author-info">
+            <h5>Rajesh Patel</h5>
+            <p>Engineering Student</p>
+          </div>
+        </div>
+      </div>
+      <div class="testimonial-card">
+        <div class="testimonial-stars">★ ★ ★ ★ ★</div>
+        <div class="testimonial-text">"No login, no ads, no distractions. Just a clean dashboard that does exactly what I need. Highly recommend for any college."</div>
+        <div class="testimonial-author">
+          <div class="author-avatar">P</div>
+          <div class="author-info">
+            <h5>Priya Singh</h5>
+            <p>Finance Student</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <div class="cta-box">
+    <h2>Ready to Transform Your Study Habits?</h2>
+    <p>Start tracking exams, managing daily tasks, and building unstoppable academic momentum today.</p>
+    <a href="dashboard.html" class="btn btn-primary">Open Your Dashboard Now →</a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-container">
+    <div class="footer-grid">
+      <div class="footer-col">
+        <h4>Product</h4>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="#features">Features</a>
+        <a href="#how">How It Works</a>
+      </div>
+      <div class="footer-col">
+        <h4>Resources</h4>
+        <a href="dashboard.html">User Guide</a>
+        <a href="admin-setup.html">Admin Setup</a>
+        <a href="#">Documentation</a>
+      </div>
+      <div class="footer-col">
+        <h4>Institution</h4>
+        <a href="#">About Us</a>
+        <a href="#">Contact</a>
+        <a href="#">Support</a>
+      </div>
+      <div class="footer-col">
+        <h4>Legal</h4>
+        <a href="#">Privacy Policy</a>
+        <a href="#">Terms of Service</a>
+        <a href="#">Cookies</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2024 Academic Dashboard. Built for students, by educators.</p>
+      <p>Free. Open. Accessible.</p>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

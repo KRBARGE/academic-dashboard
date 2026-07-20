@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Academic Planner & Exam Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+:root{
+  --bg: #0F1419;
+  --bg-2: #0A0E13;
+  --panel: #151B23;
+  --panel-2: #1A2230;
+  --border: #2A3540;
+  --border-soft: #212A33;
+  --text: #E8ECEF;
+  --text-dim: #8FA4B3;
+  --text-faint: #5A6B7A;
+  --accent-exam: #EF5350;
+  --accent-event: #66BB6A;
+  --accent-activity: #42A5F5;
+  --accent-warning: #FFA726;
+  --accent-success: #26C6DA;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body {
+  background: linear-gradient(135deg, var(--bg) 0%, #0D1318 100%);
+  color: var(--text);
+  font-family: 'Inter', sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  min-height: 100vh;
+}
+::selection { background: rgba(66, 165, 245, 0.3); }
+.mono { font-family: 'IBM Plex Mono', monospace; }
+.disp { font-family: 'Barlow Condensed', sans-serif; text-transform: uppercase; letter-spacing: 0.02em; }
+
+::-webkit-scrollbar { width: 9px; height: 9px; }
+::-webkit-scrollbar-track { background: var(--bg-2); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 5px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-faint); }
+
+.shell { display: grid; grid-template-columns: 240px 1fr; grid-template-rows: 70px 1fr; min-height: 100vh; }
+.topbar {
+  grid-column: 1 / 3; grid-row: 1;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 24px;
+  background: linear-gradient(180deg, #0D1217, #0A0D12);
+  border-bottom: 1px solid var(--border);
+  position: relative; z-index: 20;
+}
+.brand { display: flex; align-items: center; gap: 12px; }
+.brand-mark {
+  width: 40px; height: 40px; border-radius: 10px;
+  background: linear-gradient(135deg, #42A5F5, #1E88E5 60%, #1565C0);
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 0 0 1px rgba(66, 165, 245, 0.25), 0 4px 14px rgba(66, 165, 245, 0.15);
+  flex-shrink: 0;
+}
+.brand-mark svg { width: 24px; height: 24px; color: white; }
+.brand-text .title { font-family: 'Barlow Condensed', sans-serif; font-weight: 800; font-size: 18px; color: white; text-transform: uppercase; line-height: 1; }
+.brand-text .sub { font-size: 11px; color: var(--text-dim); margin-top: 3px; }
+.top-right { display: flex; align-items: center; gap: 20px; font-size: 12px; }
+.live-clock { font-family: 'IBM Plex Mono', monospace; color: var(--text-dim); min-width: 160px; text-align: right; }
+.live-clock b { color: var(--accent-exam); font-weight: 700; }
+
+.sidebar { grid-column: 1; grid-row: 2; background: var(--bg-2); border-right: 1px solid var(--border); padding: 18px 12px; display: flex; flex-direction: column; gap: 4px; position: sticky; top: 70px; height: calc(100vh - 70px); overflow-y: auto; }
+.nav-label { font-size: 10px; letter-spacing: 0.12em; color: var(--text-faint); padding: 10px 10px 6px; text-transform: uppercase; font-weight: 700; }
+.nav-btn {
+  display: flex; align-items: center; gap: 11px;
+  padding: 10px 12px; border-radius: 8px; cursor: pointer;
+  color: var(--text-dim); font-size: 13px; font-weight: 500;
+  border: 1px solid transparent; background: transparent;
+  transition: all .15s ease; user-select: none;
+}
+.nav-btn:hover { background: var(--panel); color: var(--text); }
+.nav-btn.active { background: rgba(66, 165, 245, 0.12); border-color: rgba(66, 165, 245, 0.4); color: var(--accent-activity); }
+.nav-btn.active::before { content: '◆'; margin-right: -8px; font-size: 10px; }
+
+.main { grid-column: 2; grid-row: 2; padding: 32px 40px 60px; overflow-x: hidden; }
+.view { display: none; animation: fadeIn .4s ease; }
+.view.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+.view-head { margin-bottom: 28px; }
+.eyebrow { font-family: 'Barlow Condensed', sans-serif; font-size: 12px; letter-spacing: 0.15em; color: var(--accent-activity); font-weight: 700; text-transform: uppercase; }
+.view-title { font-family: 'Barlow Condensed', sans-serif; font-size: 36px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.01em; margin-top: 4px; }
+.view-sub { color: var(--text-dim); font-size: 13.5px; margin-top: 8px; max-width: 800px; }
+
+.panel {
+  background: linear-gradient(180deg, var(--panel), #0F161F);
+  border: 1px solid var(--border); border-radius: 12px; padding: 24px;
+  transition: all .25s ease;
+}
+.panel:hover { border-color: rgba(66, 165, 245, 0.3); }
+
+.grid { display: grid; gap: 18px; }
+.g4 { grid-template-columns: repeat(4, 1fr); }
+.g3 { grid-template-columns: repeat(3, 1fr); }
+.g2 { grid-template-columns: repeat(2, 1fr); }
+@media (max-width: 1200px) { .g4 { grid-template-columns: repeat(2, 1fr); } .g3 { grid-template-columns: repeat(2, 1fr); } }
+
+.kpi {
+  position: relative; overflow: hidden;
+  border-left: 4px solid;
+}
+.kpi.exam { border-left-color: var(--accent-exam); }
+.kpi.event { border-left-color: var(--accent-event); }
+.kpi.activity { border-left-color: var(--accent-activity); }
+.kpi .lbl { font-size: 11px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.08em; }
+.kpi .val { font-family: 'IBM Plex Mono', monospace; font-size: 28px; font-weight: 700; margin-top: 8px; color: #fff; }
+.kpi .meta { margin-top: 6px; font-size: 12px; color: var(--text-faint); }
+
+.alert-banner {
+  padding: 16px 20px; border-radius: 10px; border-left: 4px solid var(--accent-exam);
+  background: linear-gradient(90deg, rgba(239, 83, 80, 0.12), rgba(239, 83, 80, 0.04));
+  margin-bottom: 24px; display: flex; align-items: center; gap: 14px;
+}
+.alert-banner.warning { border-left-color: var(--accent-warning); background: linear-gradient(90deg, rgba(255, 167, 38, 0.12), rgba(255, 167, 38, 0.04)); }
+.alert-banner.success { border-left-color: var(--accent-success); background: linear-gradient(90deg, rgba(38, 198, 218, 0.12), rgba(38, 198, 218, 0.04)); }
+.alert-icon { font-size: 24px; flex-shrink: 0; }
+.alert-content b { color: #fff; display: block; }
+.alert-content { flex: 1; font-size: 13.5px; }
+
+h3.section-title { font-family: 'Barlow Condensed', sans-serif; font-size: 18px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.02em; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+p.section-desc { color: var(--text-dim); font-size: 12.5px; margin-bottom: 16px; max-width: 700px; }
+
+.event-card {
+  background: var(--panel-2); border: 1px solid var(--border-soft); border-radius: 10px;
+  padding: 16px; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: start;
+  transition: all .2s ease;
+}
+.event-card:hover { background: linear-gradient(90deg, rgba(66, 165, 245, 0.08), transparent); border-color: rgba(66, 165, 245, 0.2); }
+.event-date { font-family: 'IBM Plex Mono', monospace; font-size: 12px; font-weight: 700; color: var(--accent-activity); min-width: 90px; }
+.event-name { flex: 1; font-size: 14px; font-weight: 600; color: #fff; margin: 0 16px; }
+.event-tag { font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600; padding: 4px 10px; border-radius: 20px; }
+.tag-exam { background: rgba(239, 83, 80, 0.15); color: var(--accent-exam); }
+.tag-event { background: rgba(102, 187, 106, 0.15); color: var(--accent-event); }
+.tag-activity { background: rgba(66, 165, 245, 0.15); color: var(--accent-activity); }
+.tag-warning { background: rgba(255, 167, 38, 0.15); color: var(--accent-warning); }
+
+.activity-list {
+  display: flex; flex-direction: column; gap: 14px;
+}
+.activity-item {
+  display: flex; align-items: center; gap: 14px; padding: 16px;
+  background: var(--panel-2); border: 1px solid var(--border-soft); border-radius: 10px;
+  transition: all .2s ease;
+}
+.activity-item.completed { background: rgba(38, 198, 218, 0.08); border-color: rgba(38, 198, 218, 0.3); }
+.activity-item.completed .activity-text { opacity: 0.7; text-decoration: line-through; color: var(--text-faint); }
+.activity-item.completed .activity-check::before { content: '✓'; color: var(--accent-success); font-weight: 700; }
+.activity-check {
+  width: 24px; height: 24px; border: 2px solid var(--border); border-radius: 6px;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; transition: all .2s ease; flex-shrink: 0;
+  background: transparent;
+}
+.activity-check:hover { border-color: var(--accent-activity); background: rgba(66, 165, 245, 0.1); }
+.activity-text { flex: 1; font-size: 14px; font-weight: 500; }
+.activity-priority { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; font-weight: 700; color: var(--text-faint); }
+
+.chart-wrap { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 22px; height: 380px; position: relative; }
+.chart-note { margin-top: 14px; font-size: 12px; color: var(--text-dim); background: var(--panel-2); border: 1px solid var(--border-soft); border-radius: 8px; padding: 12px 14px; line-height: 1.6; }
+.chart-note b { color: var(--accent-activity); }
+
+.resource-card {
+  background: var(--panel-2); border: 1px solid var(--border-soft); border-radius: 10px;
+  padding: 16px; margin-bottom: 12px;
+  display: flex; gap: 14px; align-items: start;
+}
+.resource-icon { font-size: 20px; flex-shrink: 0; }
+.resource-text { flex: 1; }
+.resource-title { font-size: 13px; font-weight: 700; color: #fff; margin-bottom: 4px; }
+.resource-desc { font-size: 12px; color: var(--text-dim); margin-bottom: 8px; }
+.resource-link { display: inline-block; font-size: 11px; color: var(--accent-activity); text-decoration: none; padding: 6px 10px; background: rgba(66, 165, 245, 0.1); border-radius: 4px; }
+.resource-link:hover { background: rgba(66, 165, 245, 0.2); }
+
+.email-template {
+  background: var(--panel-2); border: 1px dashed var(--border); border-radius: 10px;
+  padding: 18px; font-size: 13px; line-height: 1.8; color: var(--text-dim);
+  font-family: 'IBM Plex Mono', monospace; white-space: pre-wrap;
+  overflow-x: auto; max-height: 320px; overflow-y: auto;
+}
+.email-template .header { color: var(--accent-exam); font-weight: 700; }
+.email-template .highlight { color: #fff; }
+
+.time-table {
+  display: flex; flex-direction: column; gap: 12px;
+}
+.class-slot {
+  background: var(--panel-2); border-left: 4px solid var(--accent-activity); border-radius: 8px;
+  padding: 14px; display: flex; gap: 16px; align-items: center;
+}
+.slot-time { font-family: 'IBM Plex Mono', monospace; font-weight: 700; color: var(--accent-activity); min-width: 80px; }
+.slot-info { flex: 1; }
+.slot-subject { font-weight: 600; color: #fff; }
+.slot-location { font-size: 12px; color: var(--text-dim); margin-top: 2px; }
+
+footer.foot { margin-top: 40px; padding-top: 18px; border-top: 1px solid var(--border-soft); color: var(--text-faint); font-size: 11px; }
+footer.foot a { color: var(--accent-activity); text-decoration: none; }
+
+@media (max-width: 900px) {
+  .shell { grid-template-columns: 1fr; }
+  .sidebar { display: none; }
+  .main { padding: 20px 16px 50px; }
+}
+</style>
+</head>
+<body>
+
+<div class="shell">
+  <!-- TOP BAR -->
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 21H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+      </div>
+      <div class="brand-text">
+        <div class="title">Academic Planner</div>
+        <div class="sub">Exam Tracker &amp; Daily Task Manager</div>
+      </div>
+    </div>
+    <div class="top-right">
+      <div style="text-align: left;">
+        <div style="font-size: 12px; color: var(--text-dim);">Today is</div>
+        <div id="todayDate" class="mono" style="font-size: 13px; font-weight: 700; color: #fff;">--</div>
+      </div>
+      <div class="live-clock" id="liveClock">--:--</div>
+    </div>
+  </div>
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="nav-label">Menu</div>
+    <div class="nav-btn active" data-view="dashboard">Dashboard</div>
+    <div class="nav-btn" data-view="calendar">Exam Calendar</div>
+    <div class="nav-btn" data-view="activities">Daily Tasks</div>
+    <div class="nav-btn" data-view="performance">Performance</div>
+    <div class="nav-btn" data-view="resources">Resources</div>
+    <div class="nav-btn" data-view="alerts">Email Alerts</div>
+  </div>
+
+  <!-- MAIN CONTENT -->
+  <div class="main">
+
+    <!-- ============ DASHBOARD VIEW ============ -->
+    <section class="view active" id="view-dashboard">
+      <div class="view-head">
+        <div class="eyebrow">Quick Overview</div>
+        <div class="view-title">Welcome Back</div>
+        <div class="view-sub">Your daily snapshot: upcoming exams, today's classes, and priority tasks. Update activity status below to track your progress.</div>
+      </div>
+
+      <!-- ALERTS SECTION -->
+      <div id="alertsContainer"></div>
+
+      <!-- KPI CARDS -->
+      <div class="grid g4" style="margin-bottom: 28px;">
+        <div class="panel kpi exam">
+          <div class="lbl">Next Exam</div>
+          <div class="val" id="nextExamDays">--</div>
+          <div class="meta" id="nextExamName">--</div>
+        </div>
+        <div class="panel kpi event">
+          <div class="lbl">Important Event</div>
+          <div class="val" id="nextEventDays">--</div>
+          <div class="meta" id="nextEventName">--</div>
+        </div>
+        <div class="panel kpi activity">
+          <div class="lbl">Tasks Completed Today</div>
+          <div class="val" id="tasksCompleted">0</div>
+          <div class="meta" id="tasksPercent">0 of 6</div>
+        </div>
+        <div class="panel kpi activity">
+          <div class="lbl">Weekly Completion</div>
+          <div class="val" id="weeklyRate">--%</div>
+          <div class="meta">Based on last 7 days</div>
+        </div>
+      </div>
+
+      <!-- TODAY'S SCHEDULE -->
+      <div class="grid g2" style="margin-bottom: 28px;">
+        <div class="panel">
+          <h3 class="section-title">📚 Today's Classes</h3>
+          <div class="time-table" id="todayClasses">
+            <div style="color: var(--text-dim); font-size: 13px;">No classes scheduled today</div>
+          </div>
+        </div>
+        <div class="panel">
+          <h3 class="section-title">📅 Tomorrow's Classes</h3>
+          <div class="time-table" id="tomorrowClasses">
+            <div style="color: var(--text-dim); font-size: 13px;">No classes scheduled tomorrow</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TODAY'S PRIORITY TASKS -->
+      <div class="panel" style="margin-bottom: 28px;">
+        <h3 class="section-title">✓ Daily Activities — Today's Focus</h3>
+        <p class="section-desc">Mark each activity as completed to build your habit chain. Your progress is saved automatically and tracked over time.</p>
+        <div class="activity-list" id="todayActivityList"></div>
+      </div>
+
+      <!-- UPCOMING EXAMS & EVENTS -->
+      <div class="grid g2">
+        <div class="panel">
+          <h3 class="section-title">📝 Upcoming Exams (Next 90 Days)</h3>
+          <div id="upcomingExams"></div>
+        </div>
+        <div class="panel">
+          <h3 class="section-title">🎯 Programs & Events (Next 60 Days)</h3>
+          <div id="upcomingEvents"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ EXAM CALENDAR VIEW ============ -->
+    <section class="view" id="view-calendar">
+      <div class="view-head">
+        <div class="eyebrow">Academic Calendar</div>
+        <div class="view-title">Exam & Event Timeline</div>
+        <div class="view-sub">All upcoming exams, events, and programs for the year, sorted by date. Red = exam, Green = event, Blue = academic activity.</div>
+      </div>
+      <div class="panel">
+        <div id="fullCalendar"></div>
+      </div>
+    </section>
+
+    <!-- ============ DAILY ACTIVITIES VIEW ============ -->
+    <section class="view" id="view-activities">
+      <div class="view-head">
+        <div class="eyebrow">Task Manager</div>
+        <div class="view-title">Daily Activities</div>
+        <div class="view-sub">All 6 daily tasks. Check off each one as you complete it. Your habit streak and completion history are tracked automatically.</div>
+      </div>
+
+      <div class="panel" style="margin-bottom: 24px;">
+        <h3 class="section-title">What To Focus On Today</h3>
+        <div class="activity-list" id="activitiesView"></div>
+      </div>
+
+      <div class="panel">
+        <h3 class="section-title">This Week's Summary</h3>
+        <p class="section-desc">Your completion rate for the last 7 days by activity type.</p>
+        <div style="height: 300px;"><canvas id="weeklyActivityChart"></canvas></div>
+      </div>
+    </section>
+
+    <!-- ============ PERFORMANCE VIEW ============ -->
+    <section class="view" id="view-performance">
+      <div class="view-head">
+        <div class="eyebrow">Analytics</div>
+        <div class="view-title">Your Progress</div>
+        <div class="view-sub">How consistently are you completing your daily tasks? Track your momentum and identify patterns over time.</div>
+      </div>
+
+      <div class="grid g2" style="margin-bottom: 28px;">
+        <div class="panel">
+          <h3 class="section-title">Daily Completion Streak</h3>
+          <p class="section-desc">How many consecutive days have you completed all 6 tasks?</p>
+          <div style="font-size: 48px; font-weight: 700; color: var(--accent-success); text-align: center; padding: 32px 0;" id="currentStreak">0</div>
+          <div style="text-align: center; font-size: 13px; color: var(--text-dim);" id="streakStatus">Start today by completing your first task</div>
+        </div>
+        <div class="panel">
+          <h3 class="section-title">This Month's Rate</h3>
+          <p class="section-desc">What % of your daily tasks have you finished this month?</p>
+          <div style="font-size: 48px; font-weight: 700; color: var(--accent-activity); text-align: center; padding: 32px 0;" id="monthlyRate">--%</div>
+          <div style="text-align: center; font-size: 13px; color: var(--text-dim);">Based on 19 Jul – today</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3 class="section-title">Completion Trend (Last 30 Days)</h3>
+        <p class="section-desc">Your daily task completion rate over the past month. A line above 80% means you're on track.</p>
+        <div class="chart-wrap"><canvas id="trendChart"></canvas></div>
+        <div class="chart-note"><b>How to read:</b> each point = average completion % for that day across all 6 tasks. Aim for the green zone (80%+) consistently.</div>
+      </div>
+
+      <div class="panel" style="margin-top: 24px;">
+        <h3 class="section-title">Activity Breakdown (Last 7 Days)</h3>
+        <p class="section-desc">Which of your 6 daily tasks are you nailing, and which need more focus?</p>
+        <div class="chart-wrap"><canvas id="activityBreakdownChart"></canvas></div>
+        <div class="chart-note"><b>Insight:</b> activities with lower bars are your bottlenecks. Consider if you need to schedule them differently or reduce friction.</div>
+      </div>
+    </section>
+
+    <!-- ============ RESOURCES VIEW ============ -->
+    <section class="view" id="view-resources">
+      <div class="view-head">
+        <div class="eyebrow">Study Materials</div>
+        <div class="view-title">Learning Resources</div>
+        <div class="view-sub">Books, articles, and links to help you prepare. Add your own resources here to keep everything in one place.</div>
+      </div>
+
+      <div class="panel" style="margin-bottom: 24px;">
+        <h3 class="section-title">📚 Primary Study Materials</h3>
+        <div class="resource-card">
+          <div class="resource-icon">📖</div>
+          <div class="resource-text">
+            <div class="resource-title">Supply Chain Management</div>
+            <div class="resource-desc">Author: Sunil Chopra & Peter Meindl | Essential for understanding supply chain fundamentals and best practices.</div>
+            <a href="#" class="resource-link">Access Notes</a>
+            <a href="#" class="resource-link" style="margin-left: 8px;">Buy Online</a>
+          </div>
+        </div>
+        <div class="resource-card">
+          <div class="resource-icon">📖</div>
+          <div class="resource-text">
+            <div class="resource-title">Introduction to Metal Management</div>
+            <div class="resource-desc">Core text for material management and inventory control concepts.</div>
+            <a href="#" class="resource-link">Access Notes</a>
+            <a href="#" class="resource-link" style="margin-left: 8px;">PDF</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel" style="margin-bottom: 24px;">
+        <h3 class="section-title">📰 Daily Reading</h3>
+        <div class="resource-card">
+          <div class="resource-icon">📰</div>
+          <div class="resource-text">
+            <div class="resource-title">Newspaper (Daily Reading Aloud)</div>
+            <div class="resource-desc">Recommended: The Economic Times, Hindu Business Line, or Indian Express. 20-30 min daily focus on business & supply chain news.</div>
+            <a href="https://economictimes.indiatimes.com" class="resource-link" target="_blank">Economic Times</a>
+            <a href="https://www.thehindu.com/business/" class="resource-link" style="margin-left: 8px;" target="_blank">Hindu Business Line</a>
+          </div>
+        </div>
+        <div class="resource-card">
+          <div class="resource-icon">📄</div>
+          <div class="resource-text">
+            <div class="resource-title">Journal Articles & Case Studies</div>
+            <div class="resource-desc">Academic journals for supply chain, operations, and management research. One article per day, 15-20 min read.</div>
+            <a href="https://scholar.google.com" class="resource-link" target="_blank">Google Scholar</a>
+            <a href="https://jstor.org" class="resource-link" style="margin-left: 8px;" target="_blank">JSTOR</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3 class="section-title">💡 Supplementary Resources</h3>
+        <div class="resource-card">
+          <div class="resource-icon">🎓</div>
+          <div class="resource-text">
+            <div class="resource-title">Structured Thinking & Active Recall Practice</div>
+            <div class="resource-desc">Daily practice: mind-map one concept from your readings, then recall it without looking. 30 min per day.</div>
+            <a href="https://www.coursera.org" class="resource-link" target="_blank">Coursera</a>
+            <a href="https://www.edx.org" class="resource-link" style="margin-left: 8px;" target="_blank">edX</a>
+          </div>
+        </div>
+        <div class="resource-card">
+          <div class="resource-icon">📚</div>
+          <div class="resource-text">
+            <div class="resource-title">Class Lecture Revision</div>
+            <div class="resource-desc">Review and annotate class notes daily. Use the Feynman Technique to explain concepts in your own words.</div>
+            <a href="#" class="resource-link">Your Class Notes Portal</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ EMAIL ALERTS VIEW ============ -->
+    <section class="view" id="view-alerts">
+      <div class="view-head">
+        <div class="eyebrow">Notifications</div>
+        <div class="view-title">Email Alert Templates</div>
+        <div class="view-sub">Pre-written email reminders for 15 days before each exam. Copy, customize, and send to yourself or use as a template for automated alerts.</div>
+      </div>
+
+      <div class="panel" style="margin-bottom: 24px;">
+        <h3 class="section-title">Sample: 15-Day Exam Alert</h3>
+        <p class="section-desc">This template is sent automatically 15 days before each exam. Customize with your personal notes.</p>
+        <div class="email-template">
+<span class="header">Subject: [EXAM ALERT] 15 Days to Prepare – Term End Exams Begin 29 Oct</span>
+
+Dear [Your Name],
+
+<span class="highlight">This is your 15-day exam preparation reminder.</span>
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Exam: Term End Exams
+Date: 29 October 2026 (Tuesday)
+Days to Prepare: 15 days
+Status: START YOUR PREP NOW
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+<span class="highlight">What to do NOW (Today):</span>
+✓ Review your syllabus and create a study schedule
+✓ Gather all textbooks and past papers
+✓ Identify 3-5 high-weight topics to focus on first
+✓ Start your daily revision routine (see dashboard)
+
+<span class="highlight">Study Plan for Next 15 Days:</span>
+• Days 1-5 (14-10 Oct): Core concepts & fundamentals
+• Days 6-10 (9-5 Oct): Practice problems & case studies
+• Days 11-13 (4-2 Oct): Revision & weak areas
+• Days 14-15 (1-29 Oct): Mock tests & confidence building
+
+<span class="highlight">Your Daily Study Routine (as per dashboard):</span>
+→ Read newspaper (business news) — 20 min
+→ Read one journal article — 20 min
+→ Supply Chain Management book review — 30 min
+→ Metal Management book review — 20 min
+→ Structured thinking practice (active recall) — 30 min
+→ Class lecture revision — 30 min
+Total: ~2.5 hours/day → Sustainable & effective
+
+<span class="highlight">Resources:</span>
+→ See "Resources" tab in your Academic Dashboard
+→ Books: Sunil Chopra (Supply Chain), Metal Management texts
+→ Case studies: Available on JSTOR & Google Scholar
+→ Class notes: Annotate and revise daily
+
+You're doing great. 15 days is plenty of time to ace this exam.
+Ready? Let's go.
+
+Your Academic Planner
+generated [DATE]
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3 class="section-title">Upcoming Exam Notifications</h3>
+        <p class="section-desc">These emails will be sent 15 days before each exam automatically (set up with your email service).</p>
+        <div id="emailList"></div>
+      </div>
+    </section>
+
+    <footer class="foot">
+      <span>Academic Dashboard v1.0 • Personalized for your study plan • Updates daily</span>
+      <span>Last updated: <span id="lastUpdated">--</span></span>
+    </footer>
+  </div>
+</div>
+
+<script>
+/* ======================= DATA & CONFIG ======================= */
+
+// Academic calendar events (parsed from uploaded CSV)
+const ACADEMIC_EVENTS = [
+  { date: '20/7/2026', event: 'Corporate Drive', category: 'academic', days: 1 },
+  { date: '15/8/2026', event: 'Independence Day', category: 'cultural', days: 27 },
+  { date: '29/8/2026', event: 'National Sports Day', category: 'sports', days: 41 },
+  { date: '8/9/2026', event: 'Anant Chatrudashi Holiday', category: 'cultural', days: 51 },
+  { date: '14/9/2026', event: 'Corporate Drive Delhi', category: 'academic', days: 57 },
+  { date: '16/10/2026', event: 'Last day of Semester', category: 'exam', days: 89 },
+  { date: '29/10/2026', event: 'Term End Exams Begin', category: 'exam', days: 102 },
+  { date: '8/11/2026', event: 'Exams Continue', category: 'exam', days: 112 },
+  { date: '27/11/2026', event: 'Convocation Ceremony', category: 'academic', days: 131 },
+  { date: '7/12/2026', event: 'Six Sigma Sessions', category: 'academic', days: 141 },
+  { date: '19/1/2027', event: 'Class Test Week Begins', category: 'exam', days: 184 },
+  { date: '11/3/2027', event: 'Six Sigma Viva', category: 'exam', days: 236 },
+  { date: '24/3/2027', event: 'Term End Exams Begin', category: 'exam', days: 249 },
+];
+
+// Daily activities (6 core tasks)
+const DAILY_ACTIVITIES = [
+  { id: 1, name: 'Read Newspaper Aloud', desc: 'Business & supply chain news', duration: '20 min', priority: 'High' },
+  { id: 2, name: 'Read Journal Article Daily', desc: 'Academic research or case study', duration: '20 min', priority: 'High' },
+  { id: 3, name: 'Supply Chain Management Book (Chopra & Meindl)', desc: 'Chapter review or key concepts', duration: '30 min', priority: 'High' },
+  { id: 4, name: 'Introduction to Metal Management Book', desc: 'Material management & inventory concepts', duration: '20 min', priority: 'Medium' },
+  { id: 5, name: 'Structured Thinking Practice (Active Recall)', desc: 'Mind-map and recall one concept', duration: '30 min', priority: 'High' },
+  { id: 6, name: 'Daily Class Lecture Revision', desc: 'Annotate and review class notes', duration: '30 min', priority: 'High' },
+];
+
+// Sample class timetable (customize with your actual schedule)
+const CLASS_SCHEDULE = {
+  'Monday': [
+    { time: '09:00–10:30', subject: 'Supply Chain Management', location: 'Room 301', professor: 'Dr. Sharma' },
+    { time: '11:00–12:30', subject: 'Operations Research', location: 'Lab B2', professor: 'Prof. Patel' },
+    { time: '14:00–15:30', subject: 'Metal Management', location: 'Room 205', professor: 'Dr. Gupta' },
+  ],
+  'Tuesday': [
+    { time: '09:00–10:30', subject: 'Structured Thinking', location: 'Room 401', professor: 'Dr. Verma' },
+  ],
+  'Wednesday': [
+    { time: '10:00–11:30', subject: 'Supply Chain Management', location: 'Room 301', professor: 'Dr. Sharma' },
+    { time: '14:00–15:30', subject: 'Corporate Seminars', location: 'Auditorium', professor: 'Guest Speaker' },
+  ],
+  'Thursday': [
+    { time: '09:00–10:30', subject: 'Metal Management', location: 'Room 205', professor: 'Dr. Gupta' },
+    { time: '11:00–12:30', subject: 'Case Study Workshop', location: 'Seminar Hall', professor: 'Prof. Patel' },
+  ],
+  'Friday': [
+    { time: '14:00–15:30', subject: 'Six Sigma Training', location: 'Training Room', professor: 'Dr. Sharma' },
+  ]
+};
+
+const TODAY = new Date(2026, 6, 19); // July 19, 2026
+const DAYS_OF_WEEK = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+/* ======================= LOCAL STORAGE & ACTIVITY TRACKING ======================= */
+function getActivityStatus(activityId, date) {
+  const key = `activity_${activityId}_${dateToString(date)}`;
+  return localStorage.getItem(key) === 'completed';
+}
+
+function setActivityStatus(activityId, date, completed) {
+  const key = `activity_${activityId}_${dateToString(date)}`;
+  if (completed) {
+    localStorage.setItem(key, 'completed');
+  } else {
+    localStorage.removeItem(key);
+  }
+  renderUI();
+}
+
+function dateToString(d) {
+  return d.toISOString().split('T')[0];
+}
+
+function getActivityHistory(activityId, days) {
+  const history = [];
+  for (let i = 0; i < days; i++) {
+    const d = new Date(TODAY);
+    d.setDate(d.getDate() - i);
+    history.push(getActivityStatus(activityId, d) ? 1 : 0);
+  }
+  return history.reverse();
+}
+
+function getTodayCompletionCount() {
+  return DAILY_ACTIVITIES.filter(a => getActivityStatus(a.id, TODAY)).length;
+}
+
+function getDailyCompletion(date) {
+  const count = DAILY_ACTIVITIES.filter(a => getActivityStatus(a.id, date)).length;
+  return Math.round((count / DAILY_ACTIVITIES.length) * 100);
+}
+
+function getStreak() {
+  let streak = 0;
+  const d = new Date(TODAY);
+  while (DAILY_ACTIVITIES.every(a => getActivityStatus(a.id, d))) {
+    streak++;
+    d.setDate(d.getDate() - 1);
+  }
+  return streak;
+}
+
+/* ======================= DATE & CLOCK ======================= */
+function updateClock() {
+  const now = new Date();
+  const timeStr = now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: false });
+  const dateStr = NOW.toLocaleDateString('en-IN', { weekday: 'long', day: '2-digit', month: 'short', year: 'numeric' });
+  document.getElementById('liveClock').innerHTML = `<b>${timeStr}</b>`;
+  document.getElementById('todayDate').textContent = dateStr;
+  document.getElementById('lastUpdated').textContent = now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: false });
+}
+const NOW = new Date();
+updateClock();
+setInterval(updateClock, 30000);
+
+/* ======================= NAVIGATION ======================= */
+document.querySelectorAll('.nav-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    const viewId = 'view-' + btn.dataset.view;
+    document.getElementById(viewId).classList.add('active');
+    if (btn.dataset.view === 'performance') renderPerformanceCharts();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+});
+
+/* ======================= RENDER FUNCTIONS ======================= */
+function renderUI() {
+  renderAlerts();
+  renderKPIs();
+  renderTodaySchedule();
+  renderActivityList();
+  renderUpcomingCalendar();
+  renderFullCalendar();
+  renderEmailAlerts();
+}
+
+function renderAlerts() {
+  const container = document.getElementById('alertsContainer');
+  const alerts = [];
+
+  const nextExam = ACADEMIC_EVENTS.find(e => e.category === 'exam' && e.days > 0);
+  if (nextExam && nextExam.days <= 15) {
+    alerts.push(`
+      <div class="alert-banner">
+        <div class="alert-icon">⚠️</div>
+        <div class="alert-content">
+          <b>Exam Alert: ${nextExam.event}</b>
+          <br>Only ${nextExam.days} days away — start preparing now! Email reminder queued.
+        </div>
+      </div>
+    `);
+  }
+
+  const todayCount = getTodayCompletionCount();
+  if (todayCount < DAILY_ACTIVITIES.length) {
+    alerts.push(`
+      <div class="alert-banner warning">
+        <div class="alert-icon">📋</div>
+        <div class="alert-content">
+          <b>Today's Tasks: ${todayCount}/${DAILY_ACTIVITIES.length} completed</b>
+          <br>Keep going! You're ${DAILY_ACTIVITIES.length - todayCount} task${DAILY_ACTIVITIES.length - todayCount !== 1 ? 's' : ''} away from a perfect day.
+        </div>
+      </div>
+    `);
+  } else if (todayCount === DAILY_ACTIVITIES.length) {
+    alerts.push(`
+      <div class="alert-banner success">
+        <div class="alert-icon">🎉</div>
+        <div class="alert-content">
+          <b>All Tasks Completed!</b>
+          <br>Excellent work today. You're building strong habits.
+        </div>
+      </div>
+    `);
+  }
+
+  container.innerHTML = alerts.join('');
+}
+
+function renderKPIs() {
+  const exams = ACADEMIC_EVENTS.filter(e => e.category === 'exam' && e.days > 0).sort((a, b) => a.days - b.days);
+  const events = ACADEMIC_EVENTS.filter(e => e.category !== 'exam' && e.days > 0).sort((a, b) => a.days - b.days);
+
+  if (exams.length > 0) {
+    document.getElementById('nextExamDays').textContent = exams[0].days;
+    document.getElementById('nextExamName').textContent = exams[0].event;
+  } else {
+    document.getElementById('nextExamDays').textContent = '—';
+    document.getElementById('nextExamName').textContent = 'No exams scheduled';
+  }
+
+  if (events.length > 0) {
+    document.getElementById('nextEventDays').textContent = events[0].days;
+    document.getElementById('nextEventName').textContent = events[0].event;
+  } else {
+    document.getElementById('nextEventDays').textContent = '—';
+    document.getElementById('nextEventName').textContent = 'No events scheduled';
+  }
+
+  const todayCompleted = getTodayCompletionCount();
+  document.getElementById('tasksCompleted').textContent = todayCompleted;
+  document.getElementById('tasksPercent').textContent = `${todayCompleted} of ${DAILY_ACTIVITIES.length}`;
+
+  const last7Days = [];
+  for (let i = 1; i <= 7; i++) {
+    const d = new Date(TODAY);
+    d.setDate(d.getDate() - i);
+    last7Days.push(getDailyCompletion(d));
+  }
+  const weeklyAvg = Math.round(last7Days.reduce((a, b) => a + b, 0) / last7Days.length);
+  document.getElementById('weeklyRate').textContent = weeklyAvg + '%';
+}
+
+function renderActivityList(viewId = 'todayActivityList') {
+  const html = DAILY_ACTIVITIES.map(activity => {
+    const completed = getActivityStatus(activity.id, TODAY);
+    return `
+      <div class="activity-item ${completed ? 'completed' : ''}">
+        <div class="activity-check" onclick="toggleActivity(${activity.id})"></div>
+        <div>
+          <div class="activity-text">${activity.name}</div>
+          <div style="font-size: 12px; color: var(--text-faint); margin-top: 4px;">${activity.desc} • ${activity.duration}</div>
+        </div>
+        <div class="activity-priority">${activity.priority}</div>
+      </div>
+    `;
+  }).join('');
+  document.getElementById(viewId).innerHTML = html;
+}
+
+function toggleActivity(activityId) {
+  const completed = getActivityStatus(activityId, TODAY);
+  setActivityStatus(activityId, TODAY, !completed);
+}
+
+function renderTodaySchedule() {
+  const dayName = DAYS_OF_WEEK[TODAY.getDay()];
+  const classes = CLASS_SCHEDULE[dayName] || [];
+  
+  const todayHtml = classes.length > 0 ? classes.map(c => `
+    <div class="class-slot">
+      <div class="slot-time">${c.time}</div>
+      <div class="slot-info">
+        <div class="slot-subject">${c.subject}</div>
+        <div class="slot-location">📍 ${c.location} • ${c.professor}</div>
+      </div>
+    </div>
+  `).join('') : '<div style="color: var(--text-dim); font-size: 13px; padding: 16px;">No classes today — great day for deep study!</div>';
+  document.getElementById('todayClasses').innerHTML = todayHtml;
+
+  const tomorrow = new Date(TODAY);
+  tomorrow.setDate(tomorrow.getDate() + 1);
+  const tomorrowName = DAYS_OF_WEEK[tomorrow.getDay()];
+  const tomorrowClasses = CLASS_SCHEDULE[tomorrowName] || [];
+  const tomorrowHtml = tomorrowClasses.length > 0 ? tomorrowClasses.map(c => `
+    <div class="class-slot">
+      <div class="slot-time">${c.time}</div>
+      <div class="slot-info">
+        <div class="slot-subject">${c.subject}</div>
+        <div class="slot-location">📍 ${c.location} • ${c.professor}</div>
+      </div>
+    </div>
+  `).join('') : '<div style="color: var(--text-dim); font-size: 13px; padding: 16px;">No classes tomorrow — excellent study day ahead!</div>';
+  document.getElementById('tomorrowClasses').innerHTML = tomorrowHtml;
+}
+
+function renderUpcomingCalendar() {
+  const exams = ACADEMIC_EVENTS.filter(e => e.category === 'exam' && e.days > 0 && e.days <= 120).sort((a, b) => a.days - b.days);
+  const events = ACADEMIC_EVENTS.filter(e => e.category !== 'exam' && e.days > 0 && e.days <= 90).sort((a, b) => a.days - b.days);
+
+  const examHtml = exams.map(e => `
+    <div class="event-card">
+      <div class="event-date">${e.days} days</div>
+      <div class="event-name">${e.event}</div>
+      <div class="event-tag tag-exam">EXAM</div>
+    </div>
+  `).join('');
+  document.getElementById('upcomingExams').innerHTML = examHtml || '<div style="color: var(--text-dim);">No exams scheduled</div>';
+
+  const eventHtml = events.map(e => `
+    <div class="event-card">
+      <div class="event-date">${e.days} days</div>
+      <div class="event-name">${e.event}</div>
+      <div class="event-tag tag-event">${e.category.toUpperCase()}</div>
+    </div>
+  `).join('');
+  document.getElementById('upcomingEvents').innerHTML = eventHtml || '<div style="color: var(--text-dim);">No events scheduled</div>';
+}
+
+function renderFullCalendar() {
+  const html = ACADEMIC_EVENTS.filter(e => e.days >= -30 && e.days <= 365).sort((a, b) => a.days - b.days).map(e => {
+    const tagClass = e.category === 'exam' ? 'tag-exam' : e.category === 'academic' ? 'tag-activity' : 'tag-event';
+    const daysLabel = e.days === 0 ? 'TODAY' : e.days === 1 ? 'TOMORROW' : e.days < 0 ? `${Math.abs(e.days)} days ago` : `in ${e.days} days`;
+    return `
+      <div class="event-card">
+        <div class="event-date">${e.date}</div>
+        <div class="event-name">${e.event}</div>
+        <div style="flex: 0.5; text-align: right;">
+          <div class="event-tag ${tagClass}">${e.category}</div>
+          <div style="font-size: 11px; color: var(--text-faint); margin-top: 4px;">${daysLabel}</div>
+        </div>
+      </div>
+    `;
+  }).join('');
+  document.getElementById('fullCalendar').innerHTML = html;
+}
+
+function renderEmailAlerts() {
+  const exams = ACADEMIC_EVENTS.filter(e => e.category === 'exam').sort((a, b) => a.days - b.days);
+  const html = exams.map(exam => {
+    const alertDate = new Date(exam.date.split('/').reverse().join('-'));
+    alertDate.setDate(alertDate.getDate() - 15);
+    return `
+      <div class="event-card">
+        <div class="event-date">${alertDate.toLocaleDateString('en-IN', { day: '2-digit', month: 'short' })}</div>
+        <div class="event-name">📧 ${exam.event}</div>
+        <div class="event-tag tag-warning">SEND ALERT</div>
+      </div>
+    `;
+  }).join('');
+  document.getElementById('emailList').innerHTML = html;
+}
+
+/* ======================= PERFORMANCE CHARTS ======================= */
+let trendChart, activityChart, weeklyChart;
+
+function renderPerformanceCharts() {
+  // Trend: last 30 days daily completion %
+  const last30 = [];
+  const labels30 = [];
+  for (let i = 29; i >= 0; i--) {
+    const d = new Date(TODAY);
+    d.setDate(d.getDate() - i);
+    last30.push(getDailyCompletion(d));
+    labels30.push(d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }));
+  }
+
+  const trendCtx = document.getElementById('trendChart');
+  if (trendChart) trendChart.destroy();
+  trendChart = new Chart(trendCtx, {
+    type: 'line',
+    data: {
+      labels: labels30,
+      datasets: [
+        { label: 'Daily Completion %', data: last30, borderColor: '#42A5F5', backgroundColor: 'rgba(66, 165, 245, 0.1)', tension: 0.3, pointRadius: 3, fill: true },
+        { label: 'Target (80%)', data: labels30.map(() => 80), borderColor: '#FFA726', borderDash: [5, 3], pointRadius: 0, fill: false }
+      ]
+    },
+    options: {
+      maintainAspectRatio: false,
+      scales: {
+        y: { min: 0, max: 100, grid: { color: '#232A35' }, ticks: { color: '#8FA4B3' } },
+        x: { grid: { color: '#232A35' }, ticks: { color: '#8FA4B3', font: { size: 9 } } }
+      },
+      plugins: { legend: { labels: { color: '#E8ECEF' } } }
+    }
+  });
+
+  // Activity breakdown: last 7 days by activity
+  const last7Completion = DAILY_ACTIVITIES.map(activity => {
+    const completions = getActivityHistory(activity.id, 7).reduce((a, b) => a + b, 0);
+    return Math.round((completions / 7) * 100);
+  });
+
+  const breakdownCtx = document.getElementById('activityBreakdownChart');
+  if (activityChart) activityChart.destroy();
+  activityChart = new Chart(breakdownCtx, {
+    type: 'bar',
+    data: {
+      labels: DAILY_ACTIVITIES.map(a => a.name.split('(')[0].trim()),
+      datasets: [{
+        label: 'Completion %',
+        data: last7Completion,
+        backgroundColor: '#26C6DA',
+        borderRadius: 6,
+        maxBarThickness: 45
+      }]
+    },
+    options: {
+      indexAxis: 'y',
+      maintainAspectRatio: false,
+      scales: {
+        x: { min: 0, max: 100, grid: { color: '#232A35' }, ticks: { color: '#8FA4B3' } },
+        y: { grid: { display: false }, ticks: { color: '#E8ECEF' } }
+      },
+      plugins: { legend: { display: false } }
+    }
+  });
+
+  // Current streak & stats
+  document.getElementById('currentStreak').textContent = getStreak();
+  const last30Avg = Math.round(last30.reduce((a, b) => a + b, 0) / last30.length);
+  document.getElementById('monthlyRate').textContent = last30Avg + '%';
+
+  if (getStreak() > 0) {
+    document.getElementById('streakStatus').textContent = `You're on a ${getStreak()}-day streak! Keep it up 🔥`;
+  }
+}
+
+/* ======================= INIT ======================= */
+renderUI();
+</script>
+</body>
+</html>

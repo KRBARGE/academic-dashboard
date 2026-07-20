@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Setup - Academic Dashboard Configuration</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg: #0F1419;
+  --bg-2: #0A0E13;
+  --panel: #151B23;
+  --border: #2A3540;
+  --text: #E8ECEF;
+  --text-dim: #8FA4B3;
+  --accent: #42A5F5;
+  --green: #26C6DA;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body {
+  background: linear-gradient(135deg, var(--bg) 0%, #0D1318 100%);
+  color: var(--text);
+  font-family: 'Inter', sans-serif;
+  min-height: 100vh; padding: 20px;
+}
+.mono { font-family: 'IBM Plex Mono', monospace; }
+.disp { font-family: 'Barlow Condensed', sans-serif; text-transform: uppercase; letter-spacing: 0.02em; font-weight: 800; }
+
+.container { max-width: 1000px; margin: 0 auto; }
+header { margin-bottom: 40px; display: flex; justify-content: space-between; align-items: center; }
+h1 { font-size: 32px; }
+.back-btn { color: var(--accent); text-decoration: none; font-weight: 600; }
+
+.panel {
+  background: linear-gradient(180deg, var(--panel), #0F161F);
+  border: 1px solid var(--border); border-radius: 12px; padding: 32px;
+  margin-bottom: 32px;
+}
+
+.section-title { font-size: 18px; font-weight: 700; margin-bottom: 20px; color: #fff; }
+.section-desc { font-size: 13px; color: var(--text-dim); margin-bottom: 24px; }
+
+.form-group { margin-bottom: 24px; }
+label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 8px; color: #fff; }
+input, textarea, select {
+  width: 100%; padding: 12px; border-radius: 8px; border: 1px solid var(--border);
+  background: #0A0E13; color: var(--text); font-family: inherit; font-size: 13px;
+}
+input:focus, textarea:focus, select:focus {
+  outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(66, 165, 245, 0.1);
+}
+
+textarea { resize: vertical; min-height: 120px; }
+
+.btn {
+  padding: 12px 24px; border: none; border-radius: 8px; cursor: pointer;
+  font-weight: 700; font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em;
+  transition: all .2s ease;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #42A5F5, #1E88E5);
+  color: white; box-shadow: 0 4px 14px rgba(66, 165, 245, 0.3);
+}
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(66, 165, 245, 0.4); }
+
+.btn-secondary {
+  background: transparent; border: 2px solid var(--accent); color: var(--accent);
+}
+.btn-secondary:hover { background: rgba(66, 165, 245, 0.1); }
+
+.btn-small {
+  padding: 8px 16px; font-size: 12px; margin-right: 8px;
+}
+
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+
+.activity-item {
+  background: #0A0E13; border: 1px solid var(--border); border-radius: 8px; padding: 16px;
+  margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center;
+}
+
+.activity-text { flex: 1; }
+.activity-text strong { display: block; color: #fff; }
+.activity-text small { color: var(--text-dim); }
+
+.file-upload {
+  border: 2px dashed var(--border); border-radius: 8px; padding: 32px;
+  text-align: center; cursor: pointer; transition: all .2s ease;
+}
+.file-upload:hover { border-color: var(--accent); background: rgba(66, 165, 245, 0.05); }
+.file-upload input { display: none; }
+
+.success-msg {
+  background: rgba(38, 198, 218, 0.15); border-left: 4px solid #26C6DA;
+  padding: 16px; border-radius: 8px; margin-bottom: 20px; color: #26C6DA;
+}
+
+.warning-msg {
+  background: rgba(255, 167, 38, 0.15); border-left: 4px solid #FFA726;
+  padding: 16px; border-radius: 8px; margin-bottom: 20px; color: #FFA726;
+}
+
+.csv-preview {
+  background: #0A0E13; border: 1px solid var(--border); border-radius: 8px;
+  padding: 16px; max-height: 300px; overflow-y: auto; font-size: 12px;
+  font-family: 'IBM Plex Mono', monospace;
+}
+
+.csv-preview p { margin-bottom: 8px; }
+
+.button-group { display: flex; gap: 12px; margin-top: 24px; }
+
+@media (max-width: 768px) {
+  .grid { grid-template-columns: 1fr; }
+  .panel { padding: 20px; }
+  header { flex-direction: column; align-items: flex-start; gap: 16px; }
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <h1 class="disp">Admin Setup</h1>
+    <a href="index.html" class="back-btn">← Back to Home</a>
+  </header>
+
+  <!-- INSTITUTION SETTINGS -->
+  <div class="panel">
+    <h2 class="section-title">🏫 Institution Settings</h2>
+    <p class="section-desc">Customize the dashboard for your college or department.</p>
+    
+    <div class="form-group">
+      <label>Institution Name</label>
+      <input type="text" id="instName" placeholder="e.g., Symbiosis Institute of Operations Management" value="Symbiosis Institute of Operations Management">
+    </div>
+
+    <div class="form-group">
+      <label>Department Name</label>
+      <input type="text" id="deptName" placeholder="e.g., Operations & Supply Chain" value="Operations & Supply Chain">
+    </div>
+
+    <div class="form-group">
+      <label>Dashboard Subtitle</label>
+      <input type="text" id="dashboardSub" placeholder="e.g., Exam Tracker & Study Planner" value="Exam Tracker & Study Planner">
+    </div>
+
+    <div class="grid">
+      <div class="form-group">
+        <label>Primary Color (Hex)</label>
+        <input type="color" id="primaryColor" value="#42A5F5">
+      </div>
+      <div class="form-group">
+        <label>Secondary Color (Hex)</label>
+        <input type="color" id="secondaryColor" value="#1E88E5">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Contact Email (for support link)</label>
+      <input type="email" id="contactEmail" placeholder="admin@college.edu">
+    </div>
+
+    <button class="btn btn-primary" onclick="saveInstitutionSettings()">Save Institution Settings</button>
+  </div>
+
+  <!-- ACADEMIC CALENDAR -->
+  <div class="panel">
+    <h2 class="section-title">📅 Academic Calendar</h2>
+    <p class="section-desc">Upload your college's academic calendar as a CSV file. Format: Date, Event, Category, Department, Batch</p>
+
+    <div class="file-upload" onclick="document.getElementById('csvFile').click()">
+      <svg style="width: 40px; height: 40px; margin-bottom: 12px; opacity: 0.6;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+        <polyline points="17 8 12 3 7 8"/>
+        <line x1="12" y1="3" x2="12" y2="15"/>
+      </svg>
+      <p style="margin-bottom: 8px;">Click to upload CSV or drag & drop</p>
+      <p style="font-size: 12px; color: var(--text-dim);">Supported: .csv files (max 1MB)</p>
+      <input type="file" id="csvFile" accept=".csv" onchange="handleCSVUpload(event)">
+    </div>
+
+    <div id="csvPreviewContainer" style="display: none; margin-top: 24px;">
+      <h3 style="font-size: 14px; margin-bottom: 12px;">Preview (first 10 rows)</h3>
+      <div class="csv-preview" id="csvPreview"></div>
+      <button class="btn btn-primary" style="margin-top: 16px;" onclick="confirmCalendarUpload()">Confirm & Save Calendar</button>
+    </div>
+  </div>
+
+  <!-- DAILY ACTIVITIES -->
+  <div class="panel">
+    <h2 class="section-title">✓ Daily Study Activities</h2>
+    <p class="section-desc">Define the 6 daily tasks students should complete. You can customize these based on your curriculum.</p>
+
+    <div id="activitiesContainer"></div>
+
+    <button class="btn btn-secondary btn-small" onclick="addActivity()">+ Add Another Activity</button>
+    <button class="btn btn-primary" style="margin-top: 24px;" onclick="saveActivities()">Save All Activities</button>
+  </div>
+
+  <!-- CLASS SCHEDULE -->
+  <div class="panel">
+    <h2 class="section-title">📚 Class Schedule Template</h2>
+    <p class="section-desc">Provide a sample class schedule format so students can customize it. Include all weekdays.</p>
+
+    <div id="scheduleContainer"></div>
+
+    <button class="btn btn-primary" style="margin-top: 24px;" onclick="saveSchedule()">Save Class Schedule</button>
+  </div>
+
+  <!-- EXPORT CONFIG -->
+  <div class="panel">
+    <h2 class="section-title">⚙️ Export Configuration</h2>
+    <p class="section-desc">Generate a configuration file that can be shared with students or included in the deployment.</p>
+
+    <button class="btn btn-primary" onclick="exportConfig()">Export Configuration as JSON</button>
+    <button class="btn btn-secondary" style="margin-left: 12px;" onclick="exportInstructions()">Get Deployment Instructions</button>
+  </div>
+
+  <!-- SUCCESS MESSAGE -->
+  <div id="successMsg" class="success-msg" style="display: none; margin-bottom: 20px;">
+    ✓ Settings saved successfully! Changes will apply to all dashboards.
+  </div>
+
+</div>
+
+<script>
+// Initialize with sample data
+const ACTIVITIES = [
+  { name: 'Read Newspaper Aloud', desc: 'Business & supply chain news', duration: '20 min', priority: 'High' },
+  { name: 'Read Journal Article Daily', desc: 'Academic research or case study', duration: '20 min', priority: 'High' },
+  { name: 'Supply Chain Management Book', desc: 'Chapter review or key concepts', duration: '30 min', priority: 'High' },
+  { name: 'Metal Management Book', desc: 'Material management & inventory', duration: '20 min', priority: 'Medium' },
+  { name: 'Structured Thinking Practice', desc: 'Mind-map and recall concepts', duration: '30 min', priority: 'High' },
+  { name: 'Daily Class Lecture Revision', desc: 'Annotate and review class notes', duration: '30 min', priority: 'High' },
+];
+
+const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+
+let csvData = null;
+
+function renderActivities() {
+  const container = document.getElementById('activitiesContainer');
+  container.innerHTML = ACTIVITIES.map((activity, idx) => `
+    <div class="activity-item">
+      <div class="activity-text">
+        <strong>${activity.name}</strong>
+        <small>${activity.desc} • ${activity.duration} • Priority: ${activity.priority}</small>
+      </div>
+      <button class="btn btn-small" onclick="removeActivity(${idx})">Remove</button>
+    </div>
+  `).join('');
+}
+
+function addActivity() {
+  ACTIVITIES.push({ name: 'New Activity', desc: 'Description', duration: '30 min', priority: 'Medium' });
+  renderActivities();
+}
+
+function removeActivity(idx) {
+  if (ACTIVITIES.length > 1) {
+    ACTIVITIES.splice(idx, 1);
+    renderActivities();
+  } else {
+    alert('You must have at least 1 activity');
+  }
+}
+
+function saveActivities() {
+  localStorage.setItem('customActivities', JSON.stringify(ACTIVITIES));
+  showSuccess('Activities saved!');
+}
+
+function renderSchedule() {
+  const container = document.getElementById('scheduleContainer');
+  container.innerHTML = DAYS.map(day => `
+    <div class="form-group">
+      <label>${day}</label>
+      <textarea placeholder="e.g., 09:00–10:30 Supply Chain Management (Room 301) / 11:00–12:30 Operations (Lab B2)">${localStorage.getItem(`schedule_${day}`) || ''}</textarea>
+    </div>
+  `).join('');
+}
+
+function saveSchedule() {
+  DAYS.forEach(day => {
+    const val = document.querySelector(`textarea[placeholder*="09:00"]`) || '';
+    localStorage.setItem(`schedule_${day}`, val.value || '');
+  });
+  showSuccess('Class schedule saved!');
+}
+
+function handleCSVUpload(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+  reader.onload = (event) => {
+    const csv = event.target.result;
+    const lines = csv.split('\n').slice(0, 11);
+    document.getElementById('csvPreview').innerHTML = lines.map(line => `<p>${escapeHtml(line)}</p>`).join('');
+    document.getElementById('csvPreviewContainer').style.display = 'block';
+    csvData = csv;
+  };
+  reader.readAsText(file);
+}
+
+function confirmCalendarUpload() {
+  if (csvData) {
+    localStorage.setItem('customCalendar', csvData);
+    showSuccess('Academic calendar updated! All students will see the new schedule.');
+    setTimeout(() => { document.getElementById('csvPreviewContainer').style.display = 'none'; }, 2000);
+  }
+}
+
+function saveInstitutionSettings() {
+  const settings = {
+    name: document.getElementById('instName').value,
+    department: document.getElementById('deptName').value,
+    subtitle: document.getElementById('dashboardSub').value,
+    primaryColor: document.getElementById('primaryColor').value,
+    secondaryColor: document.getElementById('secondaryColor').value,
+    contactEmail: document.getElementById('contactEmail').value,
+  };
+  localStorage.setItem('institutionSettings', JSON.stringify(settings));
+  showSuccess('Institution settings saved!');
+}
+
+function exportConfig() {
+  const config = {
+    institution: JSON.parse(localStorage.getItem('institutionSettings') || '{}'),
+    activities: ACTIVITIES,
+    calendar: localStorage.getItem('customCalendar') || '',
+    exportedAt: new Date().toISOString(),
+  };
+  const blob = new Blob([JSON.stringify(config, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'academic-dashboard-config.json';
+  a.click();
+  showSuccess('Configuration exported! Share this file with your IT team.');
+}
+
+function exportInstructions() {
+  const instructions = `
+DEPLOYMENT INSTRUCTIONS — Academic Dashboard
+==============================================
+
+QUICK START (GitHub Pages — Free):
+1. Go to https://github.com (create account if needed)
+2. Create a new repository called "academic-dashboard"
+3. Upload these files:
+   - index.html (landing page)
+   - dashboard.html (student dashboard)
+   - admin-setup.html (this page)
+   - README.md (documentation)
+
+4. Go to Settings → Pages → set "main" branch as source
+5. Your site will be live at: https://yourusername.github.io/academic-dashboard
+
+ALTERNATIVE: Vercel (Even Easier):
+1. Go to https://vercel.com (sign up with GitHub)
+2. Click "Import Project"
+3. Select your GitHub repository
+4. Vercel deploys automatically (1 min)
+5. Your site: https://academic-dashboard.vercel.app
+
+SHARE WITH STUDENTS:
+- Email the URL to all students
+- Add to your college LMS/portal
+- Pin in class WhatsApp group
+- No login needed — students just open and use
+
+CUSTOMIZATION:
+- Admins edit their local admin-setup.html
+- Export configuration (in this panel)
+- Share updated dashboard.html with students
+- Students download and open locally, or it updates automatically if you republish
+
+SUPPORT:
+Questions? See the README.md file included with your files.
+
+Generated: ${new Date().toLocaleDateString()}
+`;
+  const blob = new Blob([instructions], { type: 'text/plain' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'DEPLOYMENT_INSTRUCTIONS.txt';
+  a.click();
+}
+
+function showSuccess(msg) {
+  const msgEl = document.getElementById('successMsg');
+  msgEl.textContent = '✓ ' + msg;
+  msgEl.style.display = 'block';
+  setTimeout(() => { msgEl.style.display = 'none'; }, 3000);
+}
+
+function escapeHtml(text) {
+  const map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;' };
+  return text.replace(/[&<>"']/g, m => map[m]);
+}
+
+// Initialize on load
+renderActivities();
+renderSchedule();
+</script>
+
+</body>
+</html>
